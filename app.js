@@ -34,6 +34,18 @@ const REPOS = {
         type: "dir",
         desc: "Static technical documentation & GitHub Pages site",
         children: [
+          {
+            name: "charts",
+            type: "dir",
+            desc: "YOLO11x training curves, Val/Test metrics & confusion matrices",
+            children: [
+              { name: "training_curves.png", type: "file", desc: "100-epoch training/val loss & mAP curves" },
+              { name: "val_test_metrics.png", type: "file", desc: "Kaggle Tesla T4 Val (96.94%) & Test (95.80%) breakdown" },
+              { name: "confusion_matrix_1.png", type: "file", desc: "Confusion matrix (Run 1)" },
+              { name: "confusion_matrix_2.png", type: "file", desc: "Confusion matrix (Run 2)" },
+              { name: "confusion_matrix_3.png", type: "file", desc: "Confusion matrix (Baseline split)" }
+            ]
+          },
           { name: "index.html", type: "file", desc: "Technical documentation & architecture page" },
           { name: "styles.css", type: "file", desc: "Responsive light/dark documentation styles" },
           { name: "app.js", type: "file", desc: "Interactive GitHub file tree, search & theme logic" }
@@ -400,6 +412,51 @@ function initInteractions() {
     }
     localStorage.setItem("optivoca-theme", next);
   });
+
+  // Mobile nav drawer toggle
+  const mobileBtn = document.getElementById("mobile-nav-btn");
+  const primaryNav = document.getElementById("primary-nav");
+  if (mobileBtn && primaryNav) {
+    mobileBtn.addEventListener("click", () => {
+      const open = primaryNav.classList.toggle("is-open");
+      mobileBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    primaryNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        primaryNav.classList.remove("is-open");
+        mobileBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  // Training chart lightbox
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxTitle = document.getElementById("lightbox-title");
+  const lightboxClose = document.getElementById("lightbox-close");
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    lightboxImg.src = "";
+  };
+  document.querySelectorAll("[data-zoom-src]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!lightbox) return;
+      lightboxImg.src = btn.dataset.zoomSrc;
+      lightboxImg.alt = btn.dataset.zoomTitle || "Chart preview";
+      lightboxTitle.textContent = btn.dataset.zoomTitle || "Chart preview";
+      lightbox.hidden = false;
+    });
+  });
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener("click", (e) => {
+      if (e.target.classList.contains("lightbox-backdrop")) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
+    });
+  }
 
   renderTree();
 }
