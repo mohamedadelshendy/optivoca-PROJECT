@@ -56,9 +56,18 @@ pre,
 
 code {
   background: var(--surface-subtle);
+  color: var(--text);
   padding: 0.12rem 0.38rem;
   border-radius: 5px;
   font-size: 0.86em;
+}
+
+pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
 }
 
 a {
