@@ -94,7 +94,7 @@ a:hover {
   top: 0;
   z-index: 40;
   background: var(--poster-black);
-  border-bottom: 2px solid var(--poster-gold);
+  border-bottom: 1px solid #1e1e24;
   backdrop-filter: blur(8px);
 }
 
