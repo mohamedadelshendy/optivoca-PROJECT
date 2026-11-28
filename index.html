@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <header class="topbar">
@@ -153,7 +153,7 @@
               <a class="file-chip" href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/generate_dataset.py" target="_blank" rel="noopener noreferrer">generate_dataset.py</a>
             </div>
             <ul class="tech-list">
-              <li><strong>Canonical Asset Extraction:</strong> Loads isolated RGBA PNGs from <code>egyptian banknotes/</code> (16 total assets; currently targeting <strong>50, 100 &amp; 200 EGP</strong>), crops tightly at <code>alpha &gt; 15</code>, and normalizes landscape orientation (<code>W &gt; H</code>).</li>
+              <li><strong>Canonical Asset Extraction:</strong> Loads isolated RGBA PNGs from <code>egyptian banknotes/</code> (6 assets for <strong>50, 100 &amp; 200 EGP</strong>), crops tightly at <code>alpha &gt; 15</code>, and normalizes landscape orientation (<code>W &gt; H</code>).</li>
               <li><strong>3D Perspective Homography:</strong> Applies random scale <code>[0.25, 0.75]</code>, full <code>[-180&deg;, 180&deg;]</code> roll, and out-of-plane corner pitch/yaw jitter via <code>cv2.getPerspectiveTransform</code> + <code>warpPerspective</code>.</li>
               <li><strong>Drop Shadow Synthesis:</strong> Offsets alpha mask by <code>d &isin; [8, 26] px</code> along random light angle &phi;, applies Gaussian penumbra blur (<code>&sigma; &isin; [6, 15]</code>), and darkens background multiplicatively (opacity <code>0.35–0.55</code>).</li>
               <li><strong>Material &amp; Sensor Realism:</strong> Adds directional light ramps, paper fold creases (plus polymer gloss strips when extending to 10/20 EGP), and Albumentations (<code>ColorJitter</code>, <code>MotionBlur</code>, <code>GaussNoise</code>, JPEG compression).</li>
@@ -404,6 +404,6 @@ python infer.py --weights best.pt --source "my_photos" --show --watch</code></pr
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
