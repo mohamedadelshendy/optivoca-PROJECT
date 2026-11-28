@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Datasets & generated images
+datasets/
+backgrounds/
+tight_banknotes/
+predictions/
+visualizations/
+my_photos/
+graphify-out/
+
+# Archives & large model weights
+*.zip
+*.pt
+*.onnx
+*.engine
+*.tflite
+
+# Training/inference runs (keep only runs/detect/predict/auto_esp_audio.py)
+runs/*
+!runs/detect/
+runs/detect/*
+!runs/detect/predict/
+runs/detect/predict/*
+!runs/detect/predict/auto_esp_audio.py
+
+# OS / Editor
+.DS_Store
+Thumbs.db

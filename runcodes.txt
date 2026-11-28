@@ -1,0 +1,18 @@
+# Watch folder mode (as in runcodes.txt):
+python infer.py --weights best.pt --source "my_photos" --show --watch
+
+
+
+
+
+
+
+# Single photo or folder:
+python infer.py --weights best.pt --source test_photo.jpg
+
+
+
+
+
+# Live webcam / IP camera:
+python infer.py --weights best.pt --source 0
