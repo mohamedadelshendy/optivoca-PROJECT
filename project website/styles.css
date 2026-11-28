@@ -40,6 +40,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -49,6 +50,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   font-size: 15px;
+  overflow-x: hidden;
 }
 
 code,
@@ -63,6 +65,7 @@ code {
   padding: 0.12rem 0.38rem;
   border-radius: 5px;
   font-size: 0.86em;
+  overflow-wrap: anywhere;
 }
 
 pre code {
@@ -156,6 +159,13 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.mobile-nav-btn {
+  display: none;
+  padding: 6px 10px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .topbar .btn-ghost {
@@ -449,6 +459,17 @@ a:hover {
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.pipe-col,
+.pipe-box,
+.cmd-card {
+  min-width: 0;
+}
+
+.tech-list a {
+  overflow-wrap: anywhere;
 }
 
 .card h3 {
@@ -759,10 +780,200 @@ tr:last-child td {
   gap: 16px;
 }
 
+/* Training Charts Gallery */
+.training-gallery-wrap {
+  margin-top: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.training-gallery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.training-gallery-head h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.training-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kpi-pill {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.kpi-pill strong {
+  color: var(--accent);
+}
+
+.training-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.chart-card {
+  grid-column: span 2;
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chart-card-wide {
+  grid-column: span 3;
+}
+
+.chart-zoom-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #ffffff;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.chart-zoom-btn img {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 8px;
+  transition: transform 0.18s ease;
+}
+
+.chart-card-wide .chart-zoom-btn img {
+  height: 260px;
+}
+
+.chart-zoom-btn:hover img {
+  transform: scale(1.02);
+}
+
+.chart-card figcaption {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chart-card figcaption strong {
+  font-size: 13.5px;
+}
+
+.chart-card figcaption span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Lightbox Modal */
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 12, 0.84);
+}
+
+.lightbox-panel {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  width: 100%;
+  max-height: 92vh;
+  background: var(--surface);
+  border: 2px solid var(--poster-gold);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--poster-black);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+#lightbox-img {
+  display: block;
+  width: 100%;
+  max-height: calc(92vh - 52px);
+  object-fit: contain;
+  background: #ffffff;
+  padding: 10px;
+}
+
 /* Responsive */
 @media (max-width: 920px) {
+  .mobile-nav-btn {
+    display: inline-flex;
+  }
   .nav-links {
     display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--poster-black);
+    border-bottom: 2px solid var(--poster-gold);
+    padding: 12px 20px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    z-index: 50;
+  }
+  .nav-links.is-open {
+    display: flex;
+  }
+  .nav-links a {
+    width: 100%;
+    padding: 4px 0;
+    font-size: 14.5px;
   }
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -778,16 +989,85 @@ tr:last-child td {
   .cmd-grid {
     grid-template-columns: 1fr;
   }
+  .training-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chart-card,
+  .chart-card-wide {
+    grid-column: span 1;
+  }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
+  .container {
+    padding: 0 14px;
+  }
+  .section {
+    padding: 38px 0;
+  }
+  .hero {
+    padding-top: 34px;
+    padding-bottom: 34px;
+  }
+  .section-head h2 {
+    font-size: 21px;
+  }
+  .cta-row {
+    flex-direction: column;
+  }
+  .cta-row .btn {
+    width: 100%;
+  }
   .stats-grid {
     grid-template-columns: 1fr;
+  }
+  .training-grid {
+    grid-template-columns: 1fr;
+  }
+  .chart-zoom-btn img,
+  .chart-card-wide .chart-zoom-btn img {
+    height: auto;
+    max-height: 260px;
+  }
+  .card,
+  .table-wrap,
+  .training-gallery-wrap {
+    padding: 15px;
+  }
+  .card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tab-group {
+    width: 100%;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .tree-search-wrap {
+    width: 100%;
   }
   .tree-desc {
     display: none;
   }
   #tree-search {
-    min-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+  .cmd-card pre {
+    font-size: 11.5px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-tag {
+    display: none;
+  }
+  .topbar-actions .btn {
+    padding: 6px 10px;
+    font-size: 12.5px;
   }
 }

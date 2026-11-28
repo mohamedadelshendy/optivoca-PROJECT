@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -17,16 +17,18 @@
         <span class="brand-name">OPTIVOCA</span>
         <span class="brand-tag">Tech Docs</span>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation">
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
         <a href="#overview">Overview</a>
         <a href="#architecture">Pipeline</a>
         <a href="#modules">Programming</a>
+        <a href="#training-charts">Training Charts</a>
         <a href="#optiapp">OptiApp</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#file-tree">GitHub Tree</a>
         <a href="#cli">CLI</a>
       </nav>
       <div class="topbar-actions">
+        <button id="mobile-nav-btn" class="btn btn-ghost mobile-nav-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">&#9776;</button>
         <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle color theme">Theme</button>
         <a class="btn btn-primary" href="https://github.com/mohamedadelshendy/optivoca-PROJECT" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
       </div>
@@ -242,6 +244,74 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Model Training Charts & Validation Outputs -->
+        <div id="training-charts" class="training-gallery-wrap">
+          <div class="training-gallery-head">
+            <div>
+              <h3>YOLO11x Model Training Charts &amp; Evaluation</h3>
+              <p class="muted">100-epoch Kaggle Tesla T4 training curves, validation/test mAP outputs, and confusion matrices. Tap any chart to enlarge.</p>
+            </div>
+            <div class="training-kpis">
+              <span class="kpi-pill">Val mAP@50: <strong>96.94%</strong></span>
+              <span class="kpi-pill">Val mAP@50-95: <strong>83.97%</strong></span>
+              <span class="kpi-pill">Test mAP@50: <strong>95.80%</strong></span>
+              <span class="kpi-pill">Test mAP@50-95: <strong>81.93%</strong></span>
+            </div>
+          </div>
+
+          <div class="training-grid">
+            <figure class="chart-card chart-card-wide">
+              <button class="chart-zoom-btn" type="button" data-zoom-src="charts/training_curves.png" data-zoom-title="YOLO11x 100-Epoch Training & Validation Curves">
+                <img src="charts/training_curves.png" alt="YOLO11x training and validation box, cls, dfl losses alongside precision, recall, mAP50, and mAP50-95 over 100 epochs" loading="lazy" />
+              </button>
+              <figcaption>
+                <strong>100-Epoch Loss &amp; mAP Convergence</strong>
+                <span>Steady drop in <code>box_loss</code>, <code>cls_loss</code>, and <code>dfl_loss</code>; precision approaches <code>0.97</code> and <code>mAP50</code> climbs to <code>0.969</code>.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="chart-card chart-card-wide">
+              <button class="chart-zoom-btn" type="button" data-zoom-src="charts/val_test_metrics.png" data-zoom-title="YOLO11x Validation & Unseen Test Set Metrics">
+                <img src="charts/val_test_metrics.png" alt="YOLO11x validation and unseen test split evaluation metrics showing 96.94% Val mAP50 and 95.80% Test mAP50" loading="lazy" />
+              </button>
+              <figcaption>
+                <strong>Kaggle Tesla T4 Val &amp; Unseen Test Evaluation</strong>
+                <span>Test split (200 images): <code>50_EGP 96.1%</code>, <code>100_EGP 97.0%</code>, <code>200_EGP 97.0%</code> mAP@50 (<code>95.80%</code> overall).</span>
+              </figcaption>
+            </figure>
+
+            <figure class="chart-card">
+              <button class="chart-zoom-btn" type="button" data-zoom-src="charts/confusion_matrix_1.png" data-zoom-title="Confusion Matrix — Validation Run 1">
+                <img src="charts/confusion_matrix_1.png" alt="YOLO11x confusion matrix across Egyptian banknote classes and background" loading="lazy" />
+              </button>
+              <figcaption>
+                <strong>Confusion Matrix (Run 1)</strong>
+                <span>Class-by-class true vs. predicted distribution across banknote denominations.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="chart-card">
+              <button class="chart-zoom-btn" type="button" data-zoom-src="charts/confusion_matrix_2.png" data-zoom-title="Confusion Matrix — Validation Run 2">
+                <img src="charts/confusion_matrix_2.png" alt="YOLO11x confusion matrix on validation evaluation split" loading="lazy" />
+              </button>
+              <figcaption>
+                <strong>Confusion Matrix (Run 2)</strong>
+                <span>Strong diagonal separation on <code>50_EGP</code>, <code>100_EGP</code>, and <code>200_EGP</code>.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="chart-card">
+              <button class="chart-zoom-btn" type="button" data-zoom-src="charts/confusion_matrix_3.png" data-zoom-title="Confusion Matrix — Baseline Split">
+                <img src="charts/confusion_matrix_3.png" alt="Confusion matrix from baseline evaluation split" loading="lazy" />
+              </button>
+              <figcaption>
+                <strong>Confusion Matrix (Baseline Split)</strong>
+                <span>Per-class prediction counts vs. background false positives.</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -324,7 +394,7 @@
 
         <div class="tree-controls">
           <div class="tab-group" role="tablist" aria-label="Repository selector">
-            <button class="tab-btn active" type="button" data-repo="optivoca" role="tab" aria-selected="true">optivoca-PROJECT (36 files)</button>
+            <button class="tab-btn active" type="button" data-repo="optivoca" role="tab" aria-selected="true">optivoca-PROJECT (41 files)</button>
             <button class="tab-btn" type="button" data-repo="optiapp" role="tab" aria-selected="false">optiapp (13 files)</button>
           </div>
           <div class="tree-search-wrap">
@@ -404,6 +474,17 @@ python infer.py --weights best.pt --source "my_photos" --show --watch</code></pr
     </div>
   </footer>
 
-  <script src="app.js?v=5"></script>
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-bar">
+        <span id="lightbox-title">Chart Preview</span>
+        <button id="lightbox-close" class="btn btn-ghost btn-sm" type="button" aria-label="Close chart preview">Close</button>
+      </div>
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script src="app.js?v=6"></script>
 </body>
 </html>
