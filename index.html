@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPTIVOCA — Technical Documentation &amp; Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#overview" class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">OPTIVOCA</span>
+        <span class="brand-tag">Tech Docs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Pipeline</a>
+        <a href="#modules">Programming</a>
+        <a href="#optiapp">OptiApp</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#file-tree">GitHub Tree</a>
+        <a href="#cli">CLI</a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle color theme">Theme</button>
+        <a class="btn btn-primary" href="https://github.com/mohamedadelshendy/optivoca-PROJECT" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Overview -->
+    <section id="overview" class="section hero">
+      <div class="container">
+        <div class="hero-badges">
+          <span class="badge">YOLO11x &middot; 56.88M Params</span>
+          <span class="badge">1024&times;1024 Synthetic Pipeline</span>
+          <span class="badge">Flutter + Rust TCP/UDP</span>
+          <span class="badge">Raspberry Pi Pico 2 W Audio</span>
+        </div>
+        <h1>OPTIVOCA: AI Egyptian Currency Detection &amp; Assistive Audio System</h1>
+        <p class="hero-lead">
+          An end-to-end computer vision, synthetic data synthesis, high-throughput wireless transport, and embedded audio feedback stack built to help visually impaired users recognize and count Egyptian banknotes—currently focused on the three high-denomination notes (<strong>50-100-200 EGP</strong>).
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/mohamedadelshendy/optivoca-PROJECT" target="_blank" rel="noopener noreferrer">
+            AI &amp; Pipeline Repo (optivoca-PROJECT)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/mohamedadelshendy/optiapp" target="_blank" rel="noopener noreferrer">
+            Companion App Repo (optiapp)
+          </a>
+          <a class="btn btn-outline" href="https://www.canva.com/design/DAHa65nx_fc/jNlKvMfI-n3RLxSiFi3Q6A/edit" target="_blank" rel="noopener noreferrer">
+            Project Poster (Canva)
+          </a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">3 Active</div>
+            <div class="stat-label">Target Banknotes: 50, 100 &amp; 200 EGP (Pipeline supports 6 / 8 classes)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">2,000+</div>
+            <div class="stat-label">Synthesized Images (1,400 Train / 400 Val / 200 Test)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">90.0%</div>
+            <div class="stat-label">Prototype Recognition Accuracy (0.90 Macro F1, n=30)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">0.94 s</div>
+            <div class="stat-label">YOLO Inference Latency vs. 10.90 s Wireless Bottleneck</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Dataflow -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>System Architecture &amp; Data Flow</h2>
+          <p>Three capture modes feed the asynchronous YOLO cash-counting engine, outputting annotated HUD frames and synthesized audio over local USB/Bluetooth.</p>
+        </div>
+
+        <div class="pipeline-diagram">
+          <div class="pipe-col">
+            <div class="pipe-title">1. Capture &amp; Transport</div>
+            <div class="pipe-box">
+              <strong>OptiApp (Android + Rust)</strong>
+              <span>Flutter voice-first camera &rarr; TCP <code>8080</code> / UDP <code>8888</code> &rarr; <code>desktop-receiver.exe</code> &rarr; <code>my_photos/</code></span>
+            </div>
+            <div class="pipe-box">
+              <strong>Raspberry Pi Pico 2 W HTTP Polling</strong>
+              <span><code>pull_photos.py</code> polls <code>/status</code> &amp; fetches <code>/photo</code> every 0.5 s &rarr; <code>my_photos/</code></span>
+            </div>
+            <div class="pipe-box">
+              <strong>Live Camera / IP Stream</strong>
+              <span><code>ZeroLatencyCamera</code> (<code>BUFFERSIZE=1</code>) reads webcam / RTSP / HTTP MJPEG</span>
+            </div>
+          </div>
+
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+
+          <div class="pipe-col">
+            <div class="pipe-title">2. Vision &amp; Cash Counter</div>
+            <div class="pipe-box pipe-highlight">
+              <strong><code>infer.py</code> &amp; <code>ip_camera_counter.py</code></strong>
+              <span>
+                &bull; Watch mode debounces <code>(st_size, st_mtime_ns)</code> across 2 checks<br />
+                &bull; <code>AsyncInferenceWorker</code> drops stale frames via <code>Queue(maxsize=1)</code><br />
+                &bull; <code>YOLO11x</code> (<code>best.pt</code> / <code>best.onnx</code>) detects notes<br />
+                &bull; Aggregates <code>DENOM_VALUES</code> &rarr; Total EGP HUD + <code>gTTS</code> MP3
+              </span>
+            </div>
+          </div>
+
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+
+          <div class="pipe-col">
+            <div class="pipe-title">3. Audio Output Bridge</div>
+            <div class="pipe-box">
+              <strong><code>auto_esp_audio.py</code> (PC Host)</strong>
+              <span><code>watchdog</code> detects new MP3 &rarr; <code>FFmpeg</code> converts to 44.1 kHz stereo <code>s16le</code> PCM &rarr; 921600 baud Serial</span>
+            </div>
+            <div class="pipe-box">
+              <strong><code>esp code.h</code> (Pico 2 W Firmware)</strong>
+              <span>Atomic <code>LittleFS</code> swap (<code>/sound.tmp</code> &rarr; <code>/sound.pcm</code>) &rarr; 32 KB RingBuffer &rarr; Wireless Bluetooth Audio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Deep Dive -->
+    <section id="modules" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Technological &amp; Programming Details</h2>
+          <p>Core algorithms, hyperparameters, concurrency models, and hardware protocols implemented across the codebase.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <div class="card-head">
+              <h3>1. Physics-Informed Synthetic Data Engine</h3>
+              <a class="file-chip" href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/generate_dataset.py" target="_blank" rel="noopener noreferrer">generate_dataset.py</a>
+            </div>
+            <ul class="tech-list">
+              <li><strong>Canonical Asset Extraction:</strong> Loads isolated RGBA PNGs from <code>egyptian banknotes/</code> (16 total assets; currently targeting <strong>50, 100 &amp; 200 EGP</strong>), crops tightly at <code>alpha &gt; 15</code>, and normalizes landscape orientation (<code>W &gt; H</code>).</li>
+              <li><strong>3D Perspective Homography:</strong> Applies random scale <code>[0.25, 0.75]</code>, full <code>[-180&deg;, 180&deg;]</code> roll, and out-of-plane corner pitch/yaw jitter via <code>cv2.getPerspectiveTransform</code> + <code>warpPerspective</code>.</li>
+              <li><strong>Drop Shadow Synthesis:</strong> Offsets alpha mask by <code>d &isin; [8, 26] px</code> along random light angle &phi;, applies Gaussian penumbra blur (<code>&sigma; &isin; [6, 15]</code>), and darkens background multiplicatively (opacity <code>0.35–0.55</code>).</li>
+              <li><strong>Material &amp; Sensor Realism:</strong> Adds directional light ramps, paper fold creases (plus polymer gloss strips when extending to 10/20 EGP), and Albumentations (<code>ColorJitter</code>, <code>MotionBlur</code>, <code>GaussNoise</code>, JPEG compression).</li>
+              <li><strong>Multi-Note Occlusion:</strong> Pastes 1–3 notes (50%/35%/15% weights) and subtracts upper-layer masks bitwise before computing normalized YOLO labels.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>2. YOLO11x Training &amp; ONNX Export</h3>
+              <a class="file-chip" href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/train_yolo.py" target="_blank" rel="noopener noreferrer">train_yolo.py</a>
+            </div>
+            <ul class="tech-list">
+              <li><strong>Model Backbone:</strong> Trained <code>YOLO11x</code> (<code>56,880,706</code> parameters in <code>best.pt</code> / <code>best.onnx</code>, actively deployed for <strong>50, 100 &amp; 200 EGP</strong> within the 6-class model), with configurable support for <code>YOLO11m</code>, <code>YOLO11n</code>, and <code>YOLOv8x</code>.</li>
+              <li><strong>Optimization Recipe:</strong> <code>AdamW</code> (<code>lr0=0.001</code>, <code>lrf=0.01</code>, <code>weight_decay=0.0005</code>), cosine LR decay (<code>cos_lr=True</code>), 3 warmup epochs, FP16 mixed precision (<code>amp=True</code>), and <code>close_mosaic=10</code>.</li>
+              <li><strong>Domain Augmentations:</strong> Full orientation invariance via <code>fliplr=0.5</code>, <code>flipud=0.5</code>, <code>degrees=15.0</code>, <code>shear=2.5</code>, <code>mixup=0.15</code>, and <code>erasing=0.2</code> (simulating fingers holding bills).</li>
+              <li><strong>Multi-GPU Kaggle DDP:</strong> <a href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/train_kaggle.py" target="_blank" rel="noopener noreferrer">train_kaggle.py</a> auto-configures Dual T4 DDP (<code>device=[0, 1]</code>, <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code>).</li>
+              <li><strong>Deployment Export:</strong> Exports trained weights to dynamic ONNX (<code>opset=17</code>, <code>imgsz=1024</code>) for mobile and edge runtimes.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>3. Real-Time Inference &amp; Cash Counter</h3>
+              <a class="file-chip" href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/infer.py" target="_blank" rel="noopener noreferrer">infer.py</a>
+            </div>
+            <ul class="tech-list">
+              <li><strong>Multi-Source Dispatcher:</strong> Handles single images, directories, watch folders (<code>--watch</code>), local webcams, and IP/RTSP streams seamlessly.</li>
+              <li><strong>Race-Free Watch Mode:</strong> Ignores pre-existing files at startup and requires identical <code>(st_size, st_mtime_ns)</code> across 2 consecutive 1-second polls before running inference.</li>
+              <li><strong>Zero-Latency Streaming (<a href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/ip_camera_counter.py" target="_blank" rel="noopener noreferrer">ip_camera_counter.py</a>):</strong> Separates camera capture (<code>ZeroLatencyCamera</code>) from YOLO execution (<code>AsyncInferenceWorker</code> with <code>Queue(maxsize=1)</code> frame dropping) to sustain 30+ FPS UI rendering.</li>
+              <li><strong>Cash Aggregation &amp; TTS:</strong> Sums <code>DENOM_VALUES</code> across all boxes, renders translucent HUD + class-colored bounding boxes, and saves English <code>gTTS</code> MP3 clips (<code>detected_&lt;name&gt;_total_&lt;val&gt;_pounds.mp3</code>).</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>4. Raspberry Pi Pico 2 W Serial-to-Bluetooth Audio Bridge</h3>
+              <a class="file-chip" href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/esp%20code.h" target="_blank" rel="noopener noreferrer">esp code.h</a>
+            </div>
+            <ul class="tech-list">
+              <li><strong>Host Watcher (<a href="https://github.com/mohamedadelshendy/optivoca-PROJECT/blob/main/runs/detect/predict/auto_esp_audio.py" target="_blank" rel="noopener noreferrer">auto_esp_audio.py</a>):</strong> Monitors <code>runs/detect/predict/</code> via <code>watchdog</code>, waits for file write stability, and transcodes audio in-memory to <code>s16le</code> 44.1 kHz stereo PCM via <code>imageio-ffmpeg</code>.</li>
+              <li><strong>Chunked Binary Protocol:</strong> Streams over UART at <code>921600</code> baud (DTR/RTS disabled to prevent microcontroller reset): <code>UPLOAD</code> + 4-byte LE size &rarr; <code>READY</code> &rarr; 4096-byte chunks with <code>'K'</code> ACK &rarr; <code>DONE</code>.</li>
+              <li><strong>Atomic LittleFS Storage:</strong> Writes incoming PCM to <code>/sound.tmp</code> and renames over <code>/sound.pcm</code> only after full verification, protecting against truncated audio.</li>
+              <li><strong>Ring Buffer + Bluetooth Audio:</strong> Feeds a <code>32 KB</code> byte ring buffer (<code>2048 B</code> chunks) into the wireless Bluetooth audio stream (<code>BluetoothA2DPSource</code>) with a GPIO <code>4</code> hardware-debounced play/pause button.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Tech Specs Table -->
+        <div class="table-wrap">
+          <h3>Technical Specifications &amp; Stack</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Technologies &amp; Libraries</th>
+                <th>Key Parameters / Interfaces</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dataset Synthesis</strong></td>
+                <td>Python, OpenCV, NumPy, Albumentations, Pillow, PyYAML</td>
+                <td><code>1024&times;1024</code> canvas, 70/20/10 split, <code>alpha &gt; 15</code> crop, 4-thread pool</td>
+              </tr>
+              <tr>
+                <td><strong>Object Detection</strong></td>
+                <td>Ultralytics YOLO11x / YOLO11m, PyTorch CUDA, ONNX</td>
+                <td><code>imgsz=1024</code>, <code>AdamW</code>, <code>cos_lr=True</code>, FP16 AMP, ONNX <code>opset=17</code></td>
+              </tr>
+              <tr>
+                <td><strong>Inference &amp; Audio</strong></td>
+                <td>OpenCV HUD, gTTS, watchdog, pyserial, imageio-ffmpeg</td>
+                <td><code>conf=0.40</code>, <code>iou=0.45</code>, <code>44.1kHz</code> stereo <code>s16le</code> PCM, <code>921600</code> baud</td>
+              </tr>
+              <tr>
+                <td><strong>Companion App</strong></td>
+                <td>Flutter (Android), Dart, Rust (<code>tokio</code>, <code>clap</code>, <code>serde</code>)</td>
+                <td>UDP discovery <code>:8888</code>, TCP image stream <code>:8080</code>, voice-first TTS/STT</td>
+              </tr>
+              <tr>
+                <td><strong>Embedded Hardware</strong></td>
+                <td>Raspberry Pi Pico 2 W (3.3 V), LittleFS, RingBuffer</td>
+                <td>Wireless Bluetooth audio, HTTP <code>/status</code> &amp; <code>/photo</code>, GPIO <code>4</code> button</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Companion Application Section (optiapp) -->
+    <section id="optiapp" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Companion Application: OptiCapture / OptiApp</h2>
+          <p>
+            To eliminate cloud latency and replace slow serial packet streaming, the companion repository
+            <a href="https://github.com/mohamedadelshendy/optiapp" target="_blank" rel="noopener noreferrer">mohamedadelshendy/optiapp</a>
+            implements an offline-capable, voice-first Wi-Fi Hotspot capture and transfer pipeline.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Flutter Android Client (<code>mobile-app/</code>)</h3>
+            <p class="muted">Accessible offline-first camera controller engineered for visually impaired users.</p>
+            <ul class="tech-list">
+              <li><strong>Voice-First UX:</strong> Uses <code>speech_to_text</code> (^7.3.0) for hands-free capture commands and <code>flutter_tts</code> (^4.2.5) + synthesized chimes (<code>chime_generator.dart</code>, <code>audioplayers</code>) for eyes-free status confirmation.</li>
+              <li><strong>Camera &amp; Compression:</strong> Captures frames via <code>camera</code> (^0.11.3+1) and optimizes payload size with <code>flutter_image_compress</code> (^2.4.0) before socket transfer.</li>
+              <li><strong>Hotspot Transport:</strong> <code>hotspot_transport.dart</code> discovers the PC host via UDP broadcast and streams JPEG bytes over local TCP directly across the mobile hotspot.</li>
+            </ul>
+            <a class="btn btn-outline btn-sm" href="https://github.com/mohamedadelshendy/optiapp/tree/main/mobile-app" target="_blank" rel="noopener noreferrer">Browse mobile-app/ on GitHub &rarr;</a>
+          </div>
+
+          <div class="card">
+            <h3>Rust Async Desktop Receiver (<code>desktop-receiver/</code>)</h3>
+            <p class="muted">Compiled to <code>desktop-receiver.exe</code> with LTO &amp; <code>opt-level = 3</code> for instant local ingestion.</p>
+            <ul class="tech-list">
+              <li><strong>Async Concurrency:</strong> Built on <code>tokio</code> (^1.40) multi-threaded runtime handling concurrent UDP discovery (port <code>8888</code>) and TCP image reception (port <code>8080</code>).</li>
+              <li><strong>CLI &amp; Config:</strong> Configurable via <code>clap</code> (^4.5) flags (<code>--output-dir</code>, <code>--tcp-port</code>, <code>--udp-port</code>) or TOML config, defaulting output straight into <code>my_photos/</code> for <code>infer.py --watch</code>.</li>
+              <li><strong>CI/CD Releases:</strong> Automated via <a href="https://github.com/mohamedadelshendy/optiapp/blob/main/.github/workflows/build.yml" target="_blank" rel="noopener noreferrer">.github/workflows/build.yml</a> to compile both <code>desktop-receiver.exe</code> and <code>app-release.apk</code>.</li>
+            </ul>
+            <a class="btn btn-outline btn-sm" href="https://github.com/mohamedadelshendy/optiapp/tree/main/desktop-receiver" target="_blank" rel="noopener noreferrer">Browse desktop-receiver/ on GitHub &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Evaluation & Poster Context -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Experimental Evaluation &amp; Engineering Insights</h2>
+          <p>Findings from the 30-trial Capstone benchmark (El-Sadat STEM School, Grade 12 Group 25313) that drove the software architecture.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Prototype Benchmark (n = 30 Trials)</h3>
+            <ul class="tech-list">
+              <li><strong>Overall Accuracy:</strong> <code>90.0%</code> (Macro F1: <code>0.90</code>) across 50, 100, and 200 EGP banknotes (10 trials each).</li>
+              <li><strong>Per-Class Stability:</strong> <code>100.0%</code> on 100 EGP (high-contrast blue-green &amp; bold numerals), <code>90.0%</code> on 50 EGP, <code>80.0%</code> on 200 EGP.</li>
+              <li><strong>Lighting &amp; Optics:</strong> <code>100.0%</code> under standard indoor lighting (300–500 lux), <code>83.3%</code> under low ambient light (&lt;120 lux) and &plusmn;25&deg; angular tilt; optimal focal range <code>12–18 cm</code> (<code>94.4%</code>).</li>
+              <li><strong>System Reliability:</strong> <code>93.3%</code> audio feedback clarity (MOS), <code>96.7%</code> IoT transfer reliability, <code>64.5 g</code> wearable mass, <code>951.5 EGP</code> BOM.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Bottleneck Isolation &amp; Architectural Upgrade</h3>
+            <ul class="tech-list">
+              <li><strong>Cycle-Time Decomposition:</strong> Average end-to-end latency on the initial embedded prototype was <code>11.84 &plusmn; 0.78 s</code>.</li>
+              <li><strong>AI Is Not the Bottleneck:</strong> YOLO inference consumed only <code>0.94 s</code> (<code>7.9%</code> of total latency), while wireless image/audio packet streaming accounted for <code>10.90 s</code> (<code>92.1%</code>).</li>
+              <li><strong>Why OptiApp + ONNX Exists:</strong> Replacing slow microcontroller HTTP/serial transfers with the Rust <code>tokio</code> TCP/UDP hotspot receiver (<code>optiapp</code>) and adding dynamic ONNX export (<code>best.onnx</code>) directly eliminates that 92.1% transport bottleneck.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub-Linked File Tree -->
+    <section id="file-tree" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Repository File Tree &amp; Direct GitHub Links</h2>
+          <p>Every file and folder below links directly to its source on GitHub. Excluded large artifacts (<code>datasets/</code>, <code>*.zip</code>, <code>best.pt</code>, <code>best.onnx</code>) are omitted via <code>.gitignore</code>.</p>
+        </div>
+
+        <div class="tree-controls">
+          <div class="tab-group" role="tablist" aria-label="Repository selector">
+            <button class="tab-btn active" type="button" data-repo="optivoca" role="tab" aria-selected="true">optivoca-PROJECT (46 files)</button>
+            <button class="tab-btn" type="button" data-repo="optiapp" role="tab" aria-selected="false">optiapp (13 files)</button>
+          </div>
+          <div class="tree-search-wrap">
+            <input id="tree-search" type="search" placeholder="Filter files (e.g. infer.py, .ipynb, main.rs)..." aria-label="Filter repository files" />
+            <button id="expand-all-btn" class="btn btn-ghost btn-sm" type="button">Expand All</button>
+            <button id="collapse-all-btn" class="btn btn-ghost btn-sm" type="button">Collapse All</button>
+          </div>
+        </div>
+
+        <div class="tree-meta-bar">
+          <span id="tree-repo-link"></span>
+          <span id="tree-count" class="muted"></span>
+        </div>
+
+        <div id="tree-container" class="tree-box" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- CLI Quickstart -->
+    <section id="cli" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>CLI Workflow &amp; Execution Commands</h2>
+          <p>Reproduce the dataset, train on GPU/Colab/Kaggle, or launch the cash counter and companion receiver.</p>
+        </div>
+
+        <div class="cmd-grid">
+          <div class="cmd-card">
+            <div class="cmd-header">
+              <span>1. Install &amp; Fetch Backgrounds</span>
+              <button class="copy-btn" type="button" data-copy="pip install -r requirements.txt&#10;python download_backgrounds.py --count 100 --width 1024 --height 1024">Copy</button>
+            </div>
+            <pre><code>pip install -r requirements.txt
+python download_backgrounds.py --count 100 --width 1024 --height 1024</code></pre>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-header">
+              <span>2. Synthesize 2,000 YOLO Images</span>
+              <button class="copy-btn" type="button" data-copy="python generate_dataset.py --num-images 2000 --imgsz 1024 --workers 4&#10;python visualize_dataset.py --dataset-dir datasets/egyptian_currency --split train --num-samples 10">Copy</button>
+            </div>
+            <pre><code>python generate_dataset.py --num-images 2000 --imgsz 1024 --workers 4
+python visualize_dataset.py --dataset-dir datasets/egyptian_currency --split train --num-samples 10</code></pre>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-header">
+              <span>3. Train YOLO11x &amp; Export ONNX</span>
+              <button class="copy-btn" type="button" data-copy="python train_yolo.py --model yolo11x.pt --epochs 100 --imgsz 1024 --batch 8 --device 0">Copy</button>
+            </div>
+            <pre><code>python train_yolo.py --model yolo11x.pt --epochs 100 --imgsz 1024 --batch 8 --device 0</code></pre>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-header">
+              <span>4. Watch Folder + OptiApp Receiver</span>
+              <button class="copy-btn" type="button" data-copy=".\desktop-receiver.exe --output-dir &quot;my_photos&quot; --tcp-port 8080 --udp-port 8888&#10;python infer.py --weights best.pt --source &quot;my_photos&quot; --show --watch">Copy</button>
+            </div>
+            <pre><code>.\desktop-receiver.exe --output-dir "my_photos" --tcp-port 8080 --udp-port 8888
+python infer.py --weights best.pt --source "my_photos" --show --watch</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>OPTIVOCA</strong> &mdash; El-Sadat STEM School (Grade 12, Group 25313) &bull; Mohamed Adel Shendy, Ali Elmeligy, Adam Hegazy
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/mohamedadelshendy/optivoca-PROJECT" target="_blank" rel="noopener noreferrer">optivoca-PROJECT</a>
+        <a href="https://github.com/mohamedadelshendy/optiapp" target="_blank" rel="noopener noreferrer">optiapp</a>
+        <a href="https://www.canva.com/design/DAHa65nx_fc/jNlKvMfI-n3RLxSiFi3Q6A/edit" target="_blank" rel="noopener noreferrer">Canva Poster</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
